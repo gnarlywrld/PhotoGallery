@@ -4,19 +4,6 @@ Webová aplikace pro správu a prohlížení fotografií. Umožňuje nahrávat s
 
 ---
 
-## 📸 Náhledy
-
-### Domovská stránka
-![Domovská stránka](docs/screenshots/snimekdomu.png)
-
-### Galerie fotografií
-![Galerie fotografií](docs/screenshots/snimekgalerie.png)
-
-### Nahrávání fotografií
-![Nahrávání fotografií](docs/screenshots/snimeknahrat.png)
-
----
-
 ## 🛠️ Použité technologie
 
 | Technologie | Verze | Účel |
