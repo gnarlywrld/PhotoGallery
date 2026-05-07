@@ -56,7 +56,7 @@ dotnet --version
 
 ```bash
 # 1. Klonování repozitáře
-git clone <url-repozitáře>
+git clone https://github.com/gnarlywrld/PhotoGallery.git
 cd PhotoGallery
 
 # 2. Obnovení NuGet balíčků
