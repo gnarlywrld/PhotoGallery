@@ -1,0 +1,235 @@
+@page
+@model PhotoGallery.Pages.Gallery.IndexModel
+@{
+    ViewData["Title"] = "Galerie";
+}
+
+<div class="container py-5">
+
+    @* ── Header ──────────────────────────────────────────────────────────── *@
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">
+                <i class="bi bi-grid me-2 text-primary"></i>Galerie fotografií
+            </h1>
+            <span class="text-muted">
+                @switch (Model.Photos.Count)
+                {
+                    case 0:  <span>Zatím žádné fotografie</span>  break;
+                    case 1:  <span>1 fotografie</span>            break;
+                    default: <span>Celkem @Model.Photos.Count fotografií</span> break;
+                }
+            </span>
+        </div>
+        <a asp-page="/Upload" class="btn btn-dark align-self-start">
+            <i class="bi bi-plus-circle me-1"></i>Nahrát fotografii
+        </a>
+    </div>
+
+    @if (Model.Photos.Count == 0)
+    {
+        @* ── Empty state — no photos in DB ───────────────────────────────── *@
+        <div class="text-center py-5 mt-3">
+            <i class="bi bi-images display-1 text-muted opacity-50"></i>
+            <h4 class="mt-4 fw-semibold">Galerie je prázdná</h4>
+            <p class="text-muted mb-4">Zatím zde nejsou žádné fotografie. Začněte nahráváním!</p>
+            <a asp-page="/Upload" class="btn btn-dark btn-lg px-5">
+                <i class="bi bi-cloud-upload me-2"></i>Nahrát první fotografii
+            </a>
+        </div>
+    }
+    else
+    {
+        @* ── Search + filter toolbar ──────────────────────────────────────── *@
+        <div class="gallery-toolbar mb-4">
+
+            @* Search *@
+            <div class="gallery-search mb-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="search"
+                           id="searchInput"
+                           class="form-control"
+                           placeholder="Hledat podle názvu nebo popisu…"
+                           autocomplete="off"
+                           aria-label="Hledat fotografie" />
+                    <button class="btn btn-outline-secondary" type="button"
+                            id="clearSearch" aria-label="Vymazat hledání">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            @* Category filter pills *@
+            @if (Model.Categories.Count > 0)
+            {
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="text-muted small me-1">Kategorie:</span>
+                    <button class="btn btn-sm btn-dark filter-btn" data-filter="all">
+                        Vše
+                    </button>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary filter-btn"
+                                data-filter="@cat">
+                            @cat
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        @* ── Photo grid ───────────────────────────────────────────────────── *@
+        <div class="row g-3" id="photoGrid">
+            @foreach (var vm in Model.Photos)
+            {
+                <div class="col-12 col-sm-6 col-lg-4 photo-col"
+                     data-category="@(vm.Photo.Category ?? string.Empty)"
+                     data-title="@vm.Photo.Title.ToLowerInvariant()"
+                     data-desc="@(vm.Photo.Description?.ToLowerInvariant() ?? string.Empty)">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        @* Thumbnail *@
+                        @if (vm.HasFile)
+                        {
+                            <div class="gallery-thumb-wrap">
+                                <img src="~/uploads/@vm.Photo.FileName"
+                                     alt="@vm.Photo.Title"
+                                     class="gallery-thumb"
+                                     loading="lazy" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="gallery-thumb-wrap gallery-placeholder
+                                        d-flex align-items-center justify-content-center">
+                                <i class="bi bi-image fs-1 text-white opacity-50"></i>
+                            </div>
+                        }
+
+                        @* Body *@
+                        <div class="card-body pb-2">
+                            <h6 class="card-title fw-semibold mb-2 text-truncate">
+                                <a asp-page="/Gallery/Detail"
+                                   asp-route-id="@vm.Photo.Id"
+                                   class="stretched-link text-decoration-none text-reset"
+                                   title="@vm.Photo.Title">
+                                    @vm.Photo.Title
+                                </a>
+                            </h6>
+
+                            @if (!string.IsNullOrWhiteSpace(vm.Photo.Category))
+                            {
+                                <span class="badge bg-secondary mb-2">@vm.Photo.Category</span>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(vm.Photo.Description))
+                            {
+                                <p class="card-text text-muted small gallery-desc">
+                                    @vm.Photo.Description
+                                </p>
+                            }
+                        </div>
+
+                        @* Footer *@
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                            <div class="d-flex justify-content-between gallery-meta">
+                                <span>
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    @vm.Photo.UploadedAt.ToString("d. M. yyyy")
+                                </span>
+                                <span>
+                                    <i class="bi bi-hdd me-1"></i>
+                                    @IndexModel.FormatFileSize(vm.Photo.FileSize)
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* ── Empty state — no results match filters / search ─────────────── *@
+        <div id="emptyFilter" class="text-center py-5 d-none">
+            <i class="bi bi-search display-4 text-muted opacity-50"></i>
+            <h5 class="mt-4 fw-semibold">Žádné výsledky</h5>
+            <p class="text-muted mb-4">
+                Žádné fotografie neodpovídají zadaným kritériím.
+            </p>
+            <button id="resetAll" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-1"></i>Zrušit filtry
+            </button>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    'use strict';
+
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn    = document.getElementById('clearSearch');
+    const filterBtns  = document.querySelectorAll('.filter-btn');
+    const photoCols   = document.querySelectorAll('.photo-col');
+    const emptyDiv    = document.getElementById('emptyFilter');
+    const resetAll    = document.getElementById('resetAll');
+
+    let activeCategory = 'all';
+
+    // ── Core filter function ─────────────────────────────────────────────
+    function applyFilters() {
+        const query   = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        let   visible = 0;
+
+        photoCols.forEach(col => {
+            const catMatch = activeCategory === 'all'
+                          || col.dataset.category === activeCategory;
+            const txtMatch = !query
+                          || col.dataset.title.includes(query)
+                          || col.dataset.desc.includes(query);
+
+            const show = catMatch && txtMatch;
+            col.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        emptyDiv?.classList.toggle('d-none', visible > 0);
+
+        // Keep filter buttons in sync with activeCategory
+        filterBtns.forEach(btn => {
+            const on = btn.dataset.filter === activeCategory;
+            btn.classList.toggle('btn-dark', on);
+            btn.classList.toggle('btn-outline-secondary', !on);
+        });
+    }
+
+    // ── Category buttons ─────────────────────────────────────────────────
+    filterBtns.forEach(btn => btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.filter;
+        applyFilters();
+    }));
+
+    // ── Search input ─────────────────────────────────────────────────────
+    searchInput?.addEventListener('input', applyFilters);
+
+    // ── Clear search ─────────────────────────────────────────────────────
+    clearBtn?.addEventListener('click', () => {
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        applyFilters();
+    });
+
+    // ── Reset all (button in empty state) ────────────────────────────────
+    resetAll?.addEventListener('click', () => {
+        activeCategory = 'all';
+        if (searchInput) searchInput.value = '';
+        applyFilters();
+    });
+}());
+</script>
+}

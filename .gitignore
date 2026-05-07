@@ -1,0 +1,22 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+*.user
+.vs/
+*.suo
+
+## SQLite database
+gallery.db
+gallery.db-shm
+gallery.db-wal
+
+## User uploads (keep the folder via .gitkeep)
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+## Docker
+.dockerignore
+
+## OS
+.DS_Store
+Thumbs.db

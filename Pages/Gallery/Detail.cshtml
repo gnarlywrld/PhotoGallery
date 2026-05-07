@@ -1,0 +1,212 @@
+@page
+@model PhotoGallery.Pages.Gallery.DetailModel
+@{
+    ViewData["Title"] = Model.Photo.Title;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
+
+            @* ── Action bar: back + delete ───────────────────────────────────── *@
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <a asp-page="/Gallery/Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Zpět do galerie
+                </a>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteModal"
+                        aria-label="Smazat tuto fotografii">
+                    <i class="bi bi-trash me-1"></i>Smazat fotografii
+                </button>
+            </div>
+
+            @* ── Image / placeholder ─────────────────────────────────────────── *@
+            @if (Model.HasFile)
+            {
+                <div class="detail-img-wrap mb-2"
+                     data-bs-toggle="modal"
+                     data-bs-target="#lightboxModal"
+                     role="button"
+                     tabindex="0"
+                     aria-label="Otevřít fotografii na celou obrazovku">
+                    <img src="~/uploads/@Model.Photo.FileName"
+                         alt="@Model.Photo.Title"
+                         class="detail-img" />
+                    <div class="detail-zoom-hint" aria-hidden="true">
+                        <i class="bi bi-zoom-in fs-2 text-white"></i>
+                    </div>
+                </div>
+                <p class="text-muted small text-end mb-4">
+                    <i class="bi bi-zoom-in me-1"></i>Klikněte pro zvětšení
+                </p>
+            }
+            else
+            {
+                <div class="detail-placeholder mb-4">
+                    <i class="bi bi-image text-white opacity-50" style="font-size: 5rem;"></i>
+                </div>
+            }
+
+            @* ── Title + category badge ──────────────────────────────────────── *@
+            <h1 class="fw-bold mb-3">@Model.Photo.Title</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Photo.Category))
+            {
+                <span class="badge bg-secondary fs-6 mb-3">@Model.Photo.Category</span>
+            }
+
+            @* ── Description ─────────────────────────────────────────────────── *@
+            @if (!string.IsNullOrWhiteSpace(Model.Photo.Description))
+            {
+                <p class="lead text-muted mb-4">@Model.Photo.Description</p>
+            }
+
+            @* ── Meta row ─────────────────────────────────────────────────────── *@
+            <div class="d-flex flex-wrap gap-4 detail-meta pt-3 border-top">
+                <div>
+                    <div class="detail-meta-label">Datum nahrání</div>
+                    <div class="detail-meta-value">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        @Model.Photo.UploadedAt.ToString("d. MMMM yyyy",
+                            new System.Globalization.CultureInfo("cs-CZ"))
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-meta-label">Velikost souboru</div>
+                    <div class="detail-meta-value">
+                        <i class="bi bi-hdd me-1"></i>
+                        @DetailModel.FormatFileSize(Model.Photo.FileSize)
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Photo.FileName))
+                {
+                    <div>
+                        <div class="detail-meta-label">Název souboru</div>
+                        <div class="detail-meta-value">
+                            <i class="bi bi-file-image me-1"></i>
+                            @Model.Photo.FileName
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* ── Lightbox modal ────────────────────────────────────────────────────────── *@
+@if (Model.HasFile)
+{
+    <div class="modal fade lightbox-modal"
+         id="lightboxModal"
+         tabindex="-1"
+         aria-labelledby="lightboxLabel"
+         aria-modal="true"
+         role="dialog">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="lightboxLabel" class="text-white fw-semibold">
+                        @Model.Photo.Title
+                    </span>
+                    <button type="button"
+                            class="btn-close btn-close-white ms-auto"
+                            data-bs-dismiss="modal"
+                            aria-label="Zavřít"></button>
+                </div>
+                <div class="modal-body">
+                    <img src="~/uploads/@Model.Photo.FileName"
+                         alt="@Model.Photo.Title"
+                         class="lightbox-img" />
+                </div>
+                <div class="modal-footer justify-content-between">
+                    @if (!string.IsNullOrWhiteSpace(Model.Photo.Category))
+                    {
+                        <span class="badge bg-secondary">@Model.Photo.Category</span>
+                    }
+                    else { <span></span> }
+                    <small class="text-secondary">
+                        @DetailModel.FormatFileSize(Model.Photo.FileSize)
+                        &nbsp;·&nbsp;
+                        @Model.Photo.UploadedAt.ToString("d. M. yyyy")
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ── Delete confirmation modal ─────────────────────────────────────────────── *@
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-modal="true"
+     role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Smazat fotografii
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Zavřít"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Opravdu chcete smazat fotografii
+                    <strong>„@Model.Photo.Title"</strong>?
+                </p>
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Tato akce je nevratná. Soubor bude trvale odstraněn.
+                </p>
+            </div>
+            <div class="modal-footer gap-2">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Zrušit
+                </button>
+                @* Submit button is wired to the hidden delete form via form= attribute *@
+                <button type="submit" form="deleteForm" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>Ano, smazat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Hidden delete form — outside modals so form= attribute can target it cleanly *@
+<form id="deleteForm" method="post" asp-page-handler="Delete">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Photo.Id" />
+</form>
+
+@section Scripts {
+<script>
+(function () {
+    // Restore scroll after lightbox closes
+    const lightbox = document.getElementById('lightboxModal');
+    if (lightbox) {
+        let scrollY = 0;
+        lightbox.addEventListener('show.bs.modal',   () => { scrollY = window.scrollY; });
+        lightbox.addEventListener('hidden.bs.modal', () => { window.scrollTo(0, scrollY); });
+    }
+
+    // Keyboard: Enter/Space on zoom wrapper opens lightbox
+    const imgWrap = document.querySelector('.detail-img-wrap');
+    if (imgWrap) {
+        imgWrap.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById('lightboxModal')
+                ).show();
+            }
+        });
+    }
+}());
+</script>
+}

@@ -1,0 +1,87 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Domů";
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-white text-center py-5">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <i class="bi bi-images display-1 mb-3 d-block opacity-75"></i>
+                <h1 class="display-4 fw-bold mb-3">Vítejte ve Fotogalerii</h1>
+                <p class="lead mb-4 opacity-90">
+                    Ukládejte, prohlížejte a sdílejte své nejkrásnější fotografie
+                    na jednom místě. Jednoduchá správa vašich vzpomínek.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                    <a asp-page="/Gallery/Index" class="btn btn-light btn-lg px-4 fw-semibold">
+                        <i class="bi bi-grid me-2"></i>Procházet galerii
+                    </a>
+                    <a asp-page="/Upload" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-cloud-upload me-2"></i>Nahrát fotografie
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">Co nabízíme</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-images fs-1 text-primary mb-3 d-block"></i>
+                        <h5 class="card-title fw-bold">Galerie fotografií</h5>
+                        <p class="card-text text-muted">
+                            Prohlížejte všechny nahrané fotografie v přehledné mřížce.
+                            Rychlý náhled a snadná navigace.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-cloud-upload fs-1 text-success mb-3 d-block"></i>
+                        <h5 class="card-title fw-bold">Snadné nahrávání</h5>
+                        <p class="card-text text-muted">
+                            Nahrajte své fotografie jednoduše přes formulář.
+                            Podpora formátů JPEG, PNG a dalších.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <i class="bi bi-shield-check fs-1 text-warning mb-3 d-block"></i>
+                        <h5 class="card-title fw-bold">Bezpečné úložiště</h5>
+                        <p class="card-text text-muted">
+                            Vaše fotografie jsou bezpečně uloženy a dostupné
+                            kdykoliv a odkudkoliv.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Začněte hned teď</h2>
+        <p class="text-muted mb-4 fs-5">
+            Nahrajte svou první fotografii a začněte budovat svou osobní galerii.
+        </p>
+        <a asp-page="/Upload" class="btn btn-dark btn-lg px-5">
+            <i class="bi bi-plus-circle me-2"></i>Nahrát první fotografii
+        </a>
+    </div>
+</section>
